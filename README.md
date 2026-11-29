@@ -1,5 +1,10 @@
 # SOLIX
 
+[![PyPI](https://img.shields.io/pypi/v/solix)](https://pypi.org/project/solix/)
+[![Python](https://img.shields.io/pypi/pyversions/solix)](https://pypi.org/project/solix/)
+[![Tests](https://github.com/assemkdv/solix/actions/workflows/test.yml/badge.svg)](https://github.com/assemkdv/solix/actions/workflows/test.yml)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](https://github.com/assemkdv/solix/blob/main/LICENSE)
+
 SOLIX (Solar Observation Labeling and IndeXing) builds labeled datasets
 for solar flare prediction.
 

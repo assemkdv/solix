@@ -405,7 +405,7 @@ class DatasetBuilder:
             self._print_result(result, report)
         return (result, report) if return_report else result
 
-    # ── verbose summary ─────────────────────────────────────────────────
+    # Verbose summary
 
     def _print_inputs(self, index_df: pd.DataFrame, index_path: Path, matcher: EventMatcher, catalog_path) -> None:
         instances = f"{len(index_df):,} instances"
@@ -607,7 +607,7 @@ class DatasetBuilder:
                 f"Index at {path} contains duplicate timestamp(s){within}: {dupe_list}{more}"
             )
 
-    # ── Active-region sequences: one group of instances per region ──────────
+    # Active-region sequences: one group of instances per region
 
     def _region_groups(self, index_df: pd.DataFrame, path: Path) -> list[tuple[str | None, pd.DataFrame]]:
         """
@@ -664,7 +664,7 @@ class DatasetBuilder:
             return []
         return matcher.query(reference_time, self._window, active_region=region)
 
-    # ── Time-based sequence mode ─────────────────────────────────────────
+    # Time-based sequence mode
 
     def _grid_candidates(self, ts_to_position: dict, first_start: pd.Timestamp, max_ts: pd.Timestamp):
         """

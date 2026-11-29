@@ -407,8 +407,7 @@ class EventMatcher:
         once and reused by every query(), so labeling tens of thousands of
         instances does not re-sort the catalog each time.
         """
-        # getattr, not an attribute set in __init__: tests build an
-        # EventMatcher with __new__() and set _catalog directly.
+        # Built on first use and cached.
         if getattr(self, "_start_index", None) is None:
             values = self._catalog["start_time"].to_numpy()
             order = np.argsort(values, kind="stable")

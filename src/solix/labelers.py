@@ -9,11 +9,7 @@ _flux_converter = FluxConverter()
 
 
 class LabelAssigner(Protocol):
-    """
-    Structural contract for turning a reducer's output into a final label.
-    Any object with a matching `assign` method satisfies this -- no base
-    class or registration required.
-    """
+    """Turns a reducer's output into a label. Any object with an `assign` method works."""
 
     def assign(self, reduced_value):
         ...
@@ -24,16 +20,9 @@ class BinaryThresholdLabeler:
     Returns 1 if a reduced flux value meets or exceeds a GOES class
     threshold, else 0.
 
-    threshold may be a plain letter ("M") or a full GOES class with a
-    number ("C4.2") -- both are converted via FluxConverter.to_flux(), so
-    the comparison is always numeric.
-
-    assign() accepts a real number (Python int/float, numpy integer or
-    floating scalar, fractions.Fraction); it is converted with float()
-    and compared with the threshold flux, so a value exactly equal to the
-    threshold (1e-5 for "M") gives 1. Booleans (bool, numpy.bool_),
-    Decimal, text, None and other non-real inputs raise TypeError; NaN
-    and infinities raise ValueError. A label is never guessed for them.
+    threshold is a letter ("M") or a full class ("C4.2"). A value equal
+    to the threshold gives 1. Non-numbers raise TypeError; NaN and
+    infinities raise ValueError.
     """
 
     def __init__(self, threshold: str = "M"):
@@ -60,15 +49,10 @@ class NumericThresholdLabeler:
     Returns 1 if a reduced *numeric index* meets or exceeds a numeric
     threshold, else 0.
 
-    For dimensionless indices such as the cumulative class index
-    (CumulativeClassIndexReducer), e.g. 10 or 20. The threshold is a
-    plain number compared directly with the reduced value; it is not a
-    GOES class and is not converted to flux. For flux values in W/m^2
-    with a GOES-class threshold use BinaryThresholdLabeler instead.
-
-    The threshold must be a finite real number (not a bool, not text).
-    assign() rejects booleans and non-numbers (TypeError) and NaN or
-    infinite values (ValueError); it never guesses a label for them.
+    For dimensionless indices such as CumulativeClassIndexReducer's
+    output. For flux with a GOES-class threshold, use
+    BinaryThresholdLabeler. Non-numbers raise TypeError; NaN and
+    infinities raise ValueError.
     """
 
     def __init__(self, threshold: float):
@@ -115,27 +99,13 @@ class MulticlassLabeler:
     the flux's class is 1 and every other class is 0. An M2.4 flux gives
     {"NF": 0, "A": 0, "B": 0, "C": 0, "M": 1, "X": 0}.
 
-    Intended for the output of MaxFluxReducer, so the label describes the
-    single representative flux the reducer selected (the strongest flare
-    in the window) -- not which classes occurred or how many flares there
-    were. A window with one X1.0 flare and ten C flares is labeled X.
+    Meant for MaxFluxReducer's output, so the label is the class of the
+    strongest flare in the window: one X1.0 and ten C flares give X.
+    Each class boundary belongs to the higher class (1e-5 is M), and
+    0.0 (empty window) is NF.
 
-    Classes are decided numerically by the lower boundary of each class
-    (FluxConverter.FLUX_MAP): A >= 1e-8, B >= 1e-7, C >= 1e-6, M >= 1e-5,
-    X >= 1e-4 (no upper bound), each boundary belonging to the higher
-    class. The comparison is exact: a float even one step below a boundary
-    (math.nextafter(1e-5, 0)) is in the lower class. FluxConverter.to_flux
-    returns exactly the boundary for equivalent class text, so "C10.0" and
-    "M1.0" are both "M", and "M10.0" and "X1.0" both "X".
-
-    Exactly 0.0 -- MaxFluxReducer's value for an empty window -- is NF
-    (no flare). Any other input that is not a GOES class flux is rejected:
-    - a positive flux below the A-class boundary (e.g. from "A0.5") raises
-      ValueError: the GOES scale has no letter for it, and it is a flare,
-      so it is not "NF";
-    - a negative, NaN or infinite value raises ValueError;
-    - a non-numeric value (including text such as "M2.0" and booleans)
-      raises TypeError.
+    A positive flux below A1.0, a negative, NaN or infinite value raises
+    ValueError; a non-number raises TypeError.
     """
 
     CLASSES = ("NF",) + FluxConverter.CLASS_LETTERS

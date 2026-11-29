@@ -128,18 +128,12 @@ class FluxConverter:
 
     def to_class(self, flux) -> str:
         """
-        The GOES class letter of a flux value: the opposite direction of
-        to_flux(), decided by the lower boundary of each class in FLUX_MAP.
+        The GOES class letter of a flux value, the reverse of to_flux().
+        Each boundary belongs to the higher class: 1e-5 → "M",
+        9.999999999999999e-06 → "C".
 
-        A >= 1e-8, B >= 1e-7, C >= 1e-6, M >= 1e-5, X >= 1e-4 (no upper
-        bound); each boundary belongs to the higher class, and the
-        comparison is exact (one float step below 1e-5 is "C").
-        Examples: 2e-5 → "M", 1e-5 → "M", 9.999999999999999e-06 → "C".
-
-        Raises ValueError for a positive flux below the A boundary (the
-        scale has no letter for it), for zero (no flare, not a class), and
-        for a negative, NaN or infinite value; TypeError for a non-number
-        (including text and booleans).
+        Raises ValueError for zero, a flux below A1.0, or a negative, NaN
+        or infinite value; TypeError for a non-number.
         """
         if isinstance(flux, bool) or not isinstance(flux, numbers.Real):
             raise TypeError(f"FluxConverter.to_class expects a flux number in W/m^2, got {flux!r} "
